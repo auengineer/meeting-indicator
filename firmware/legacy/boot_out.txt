@@ -1,0 +1,2 @@
+Adafruit CircuitPython 7.3.0-beta.0 on 2022-04-01; FeatherS2 Neo with ESP32S2
+Board ID:unexpectedmaker_feathers2_neo

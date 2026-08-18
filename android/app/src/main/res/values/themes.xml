@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash / pre-Compose theme. The real visual system lives in Compose
+  (com.anvil.meetingindicator.ui.theme.AnvilTheme), set in MainActivity.
+  This XML theme only governs the brief window before Compose takes over —
+  match its background and statusbar to the dark page void so there's no
+  flash to white on cold start.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.MeetingIndicator" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink_0</item>
+        <item name="android:statusBarColor">@color/ink_0</item>
+        <item name="android:navigationBarColor">@color/ink_0</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+</resources>

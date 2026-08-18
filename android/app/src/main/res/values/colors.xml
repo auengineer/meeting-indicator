@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  XML-side color references. The full token set lives in the Compose theme;
+  these duplicates exist so the splash theme and adaptive icon can use them.
+-->
+<resources>
+    <color name="ink_0">#070b16</color>
+    <color name="blue_2">#5d89ff</color>
+</resources>

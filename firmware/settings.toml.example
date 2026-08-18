@@ -1,0 +1,30 @@
+# Copy this file to `settings.toml` on CIRCUITPY and fill in your own values.
+# `settings.toml` is gitignored — it holds your WiFi password.
+#
+# Read by CircuitPython at boot. Enables Web Workflow so you can edit and
+# upload .py files over WiFi from a browser, without needing a USB cable.
+#
+# After this is in place, open:
+#   http://<device-name>.local:8080/
+# OR (more polished UI):
+#   https://code.circuitpython.org/  (paste the device address, enter the password)
+
+# ─── WiFi ─────────────────────────────────────────────────────────────────
+# Web Workflow needs WiFi credentials here so it can come up before code.py
+# runs. The values can match what's already in secrets.py — duplication is
+# fine.
+CIRCUITPY_WIFI_SSID = "YOUR_WIFI_SSID"
+CIRCUITPY_WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"
+
+# ─── Web Workflow ─────────────────────────────────────────────────────────
+# Required: setting this enables the workflow. Pick something memorable —
+# you'll type it every time you open the editor.
+CIRCUITPY_WEB_API_PASSWORD = "YOUR_WEB_WORKFLOW_PASSWORD"
+
+# Port 8080 so this doesn't collide with our app's HTTP server on port 80.
+CIRCUITPY_WEB_API_PORT = 8080
+
+# Hostname surfaced for the Workflow's mDNS advertisement. The device will
+# be reachable as `<this name>.local:8080`. Matching the deviceName in
+# secrets.py keeps the two URLs consistent.
+CIRCUITPY_WEB_INSTANCE_NAME = "anvil-meeting"

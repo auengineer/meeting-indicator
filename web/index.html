@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>Meeting Status</title>
+<style>
+  :root {
+    --ink-0: #070b16; --ink-1: #0d1322; --ink-2: #131a2d; --ink-3: #1a2440;
+    --ink-4: #243154;
+    --fg-0: #f4f6fb; --fg-1: #b6c0d6; --fg-2: #6e7a96; --fg-3: #4a5575;
+    --blue-2: #5d89ff;
+    --amber: #f5b338; --red: #ef4444; --green: #5fb878;
+    --display: 'Space Grotesk', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --blink: 1.2s;
+    --lit: #888;
+    --glow: transparent;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ink-0); color: var(--fg-0);
+    font-family: var(--display);
+    min-height: 100vh;
+    display: flex; justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: 100vh; }
+  header {
+    padding: 14px 18px;
+    background: var(--ink-1);
+    border-bottom: 1px solid var(--ink-3);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mark { width: 22px; height: 11px; flex-shrink: 0; }
+  .host { flex: 1; font-family: var(--mono); font-size: 11px; color: var(--fg-2); }
+  .status { font-family: var(--mono); font-size: 10px; color: var(--green);
+            display: flex; align-items: center; gap: 6px; }
+  .status.offline { color: var(--red); }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%;
+                 background: currentColor; box-shadow: 0 0 8px currentColor; }
+  main { padding: 20px 18px; flex: 1; display: flex; flex-direction: column; }
+  .comment { font-family: var(--mono); font-size: 11px; color: var(--fg-2); letter-spacing: 0.04em; }
+  h1 { margin: 8px 0 14px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .matrix-wrap { display: flex; justify-content: center; padding: 18px 0; }
+  .matrix {
+    position: relative;
+    width: 140px; height: 140px;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at center, #0a0f1d 0%, #050810 100%);
+    padding: 7px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04), inset 0 2px 12px rgba(0,0,0,0.6);
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
+    gap: 2px;
+  }
+  .cell { position: relative; display: flex; align-items: center; justify-content: center; }
+  .cell::before {
+    content: ''; width: 35%; height: 35%; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+  }
+  .cell::after {
+    content: ''; position: absolute; width: 65%; height: 65%; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92) 0%, var(--lit) 45%, var(--lit) 100%);
+    box-shadow: 0 0 12px var(--glow), 0 0 4px var(--glow);
+    opacity: 0;
+  }
+  .page.voice .cell::after { opacity: 1; }
+  .page.video .cell::after { opacity: 1; animation: pulse var(--blink) ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+
+  .mode-line { text-align: center; font-family: var(--mono); font-size: 11px;
+               color: var(--fg-2); margin-bottom: 14px; }
+  .mode-line .v { color: var(--fg-1); }
+  .page.voice .mode-line .v { color: var(--amber); }
+  .page.video .mode-line .v { color: var(--red); }
+
+  .buttons { display: flex; flex-direction: column; gap: 8px; }
+  button.mode {
+    width: 100%; padding: 14px 14px; border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: var(--fg-1);
+    font-family: var(--mono); font-size: 13px;
+    letter-spacing: 0.12em; font-weight: 600;
+    cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 12px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.mode:active { transform: scale(0.99); }
+  button.mode .glyph { font-size: 14px; color: var(--fg-2); width: 14px; text-align: center; }
+  button.mode .label { flex: 1; }
+  button.mode .sub { font-size: 10px; letter-spacing: 0.04em; font-weight: 400;
+                     color: var(--fg-2); font-style: italic; text-transform: lowercase; }
+  button.mode .active-chip { font-size: 9px; letter-spacing: 0.15em;
+                             margin-left: 8px; display: none; }
+  button.mode.active .active-chip { display: inline; }
+  button.mode.active { color: #fff; }
+  button.mode.active[data-mode="off"]   { background: rgba(110,122,150,0.16); border-color: rgba(110,122,150,0.55); }
+  button.mode.active[data-mode="off"]   .glyph,
+  button.mode.active[data-mode="off"]   .active-chip { color: var(--fg-1); }
+  button.mode.active[data-mode="voice"] { background: rgba(245,179,56,0.22); border-color: var(--amber); }
+  button.mode.active[data-mode="voice"] .glyph,
+  button.mode.active[data-mode="voice"] .active-chip { color: var(--amber); }
+  button.mode.active[data-mode="video"] { background: rgba(239,68,68,0.22); border-color: var(--red); }
+  button.mode.active[data-mode="video"] .glyph,
+  button.mode.active[data-mode="video"] .active-chip { color: var(--red); }
+
+  footer { margin-top: auto; padding: 18px;
+           font-family: var(--mono); font-size: 10px; color: var(--fg-3);
+           text-align: center; letter-spacing: 0.04em; }
+
+  @media (min-width: 720px) {
+    .page { max-width: 780px; }
+    main { padding: 36px 56px; }
+    h1 { font-size: 36px; margin-bottom: 24px; }
+    .matrix { width: 180px; height: 180px; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header>
+    <svg class="mark" viewBox="0 0 180 90" fill="#5d89ff" aria-hidden="true">
+      <path d="M 18 16 L 162 16 C 145 38 120 50 90 50 C 60 50 35 38 18 16 Z"/>
+      <rect x="62" y="50" width="56" height="6"/>
+      <path d="M 50 56 L 130 56 L 138 80 L 42 80 Z"/>
+    </svg>
+    <span class="host" id="host">device.local</span>
+    <span class="status" id="status"><span class="dot"></span><span id="status-text">connecting…</span></span>
+  </header>
+  <main>
+    <div class="comment">// served by FeatherS2 Neo</div>
+    <h1>Set the matrix.</h1>
+    <div class="matrix-wrap"><div class="matrix" id="matrix"></div></div>
+    <div class="mode-line">mode = <span class="v" id="mode-val">"…"</span></div>
+    <div class="buttons">
+      <button class="mode" data-mode="off"  ><span class="glyph">○</span><span class="label">OFF</span><span class="sub">available</span><span class="active-chip">● ACTIVE</span></button>
+      <button class="mode" data-mode="voice"><span class="glyph">◐</span><span class="label">VOICE</span><span class="sub">audio only</span><span class="active-chip">● ACTIVE</span></button>
+      <button class="mode" data-mode="video"><span class="glyph">●</span><span class="label">VIDEO</span><span class="sub">on camera</span><span class="active-chip">● ACTIVE</span></button>
+    </div>
+    <footer>GET&nbsp;/api/state · PUT&nbsp;/api/state · <span id="fw">fw …</span></footer>
+  </main>
+</div>
+<script>
+(function () {
+  var page = document.getElementById('page');
+  var host = document.getElementById('host');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('status-text');
+  var modeVal = document.getElementById('mode-val');
+  var fwEl = document.getElementById('fw');
+  var matrix = document.getElementById('matrix');
+  for (var i = 0; i < 25; i++) {
+    var c = document.createElement('div'); c.className = 'cell'; matrix.appendChild(c);
+  }
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('button.mode'));
+  var lastOk = 0;
+  var lastSeen = -1;
+
+  function render(s) {
+    if (s.updatedAt === lastSeen) return;
+    lastSeen = s.updatedAt;
+    page.className = 'page ' + s.mode;
+    modeVal.textContent = '"' + s.mode + '"';
+    document.documentElement.style.setProperty('--blink', s.blinkRate + 's');
+    var lit = s.mode === 'voice' ? s.voiceColor : s.mode === 'video' ? s.videoColor : '#888';
+    document.documentElement.style.setProperty('--lit', lit);
+    document.documentElement.style.setProperty('--glow', s.mode === 'off' ? 'transparent' : lit);
+    buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.mode === s.mode); });
+  }
+
+  function setOnline(ok) {
+    statusEl.classList.toggle('offline', !ok);
+    statusText.textContent = ok ? 'online' : 'offline';
+  }
+
+  function poll() {
+    fetch('/api/state', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (s) { lastOk = Date.now(); render(s); setOnline(true); })
+      .catch(function () { if (Date.now() - lastOk > 5000) setOnline(false); });
+  }
+
+  function setMode(m) {
+    var prev = (document.querySelector('button.mode.active') || {}).dataset;
+    var prevMode = prev && prev.mode;
+    // Optimistic UI
+    buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.mode === m); });
+    page.className = 'page ' + m;
+    modeVal.textContent = '"' + m + '"';
+
+    fetch('/api/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: m })
+    })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (s) { lastOk = Date.now(); render(s); setOnline(true); })
+      .catch(function () {
+        // Roll back
+        if (prevMode) {
+          buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.mode === prevMode); });
+          page.className = 'page ' + prevMode;
+          modeVal.textContent = '"' + prevMode + '"';
+        }
+        setOnline(false);
+      });
+  }
+
+  buttons.forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+
+  fetch('/api/info').then(function (r) { return r.json(); }).then(function (info) {
+    if (info && info.deviceName) host.textContent = info.deviceName + '.local';
+    if (info && info.firmwareVersion) fwEl.textContent = 'fw ' + info.firmwareVersion;
+  }).catch(function () {});
+
+  poll();
+  setInterval(poll, 1500);
+})();
+</script>
+</body>
+</html>

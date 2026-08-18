@@ -1,0 +1,50 @@
+# ─── OS / editor ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.iml
+.fleet/
+
+# ─── Python / CircuitPython ────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.mpy_cache/
+.venv/
+venv/
+env/
+
+# Local-only firmware secrets — never commit
+firmware/secrets.py
+firmware/settings.toml
+firmware/legacy/secrets.py
+
+# ─── Android / Kotlin / Gradle ─────────────────────────────
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/local.properties
+android/.cxx/
+android/app/release/
+*.keystore
+*.jks
+*.apk
+*.aab
+*.dex
+*.class
+
+# ─── Node / web tooling (only if we add a build step later) ─
+node_modules/
+dist/
+.cache/
+
+# ─── Misc ──────────────────────────────────────────────────
+*.log
+*.tmp

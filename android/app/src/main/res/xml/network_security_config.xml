@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  We permit HTTP (cleartext) globally because every request this app issues
+  goes to a user-paired LAN device on a private network. Tighter rules
+  aren't viable because Android's network-security-config <domain> element
+  doesn't support CIDR notation — there's no way to "permit cleartext only
+  to RFC1918 addresses" declaratively.
+
+  Trade-off accepted: a malicious actor on the same LAN could MITM our
+  GET/PUT /api/state. The wire payload carries no credentials and no
+  sensitive data (mode flags, colors, battery %), so the impact is limited
+  to spoofing what's on the user's desk light. This matches the threat
+  model in docs/decisions/0004-mdns-discovery-with-manual-fallback.md.
+
+  System CA trust anchors still apply to outbound HTTPS (e.g. Google Fonts
+  downloads via Play Services).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

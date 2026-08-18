@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anvil</string>
+    <string name="widget_2x2_label">Meeting Status</string>
+    <string name="widget_2x2_description">Toggle the desk indicator between OFF and your chosen meeting mode.</string>
+    <string name="widget_4x1_label">Meeting Status (wide)</string>
+    <string name="widget_4x1_description">Wide row variant — same toggle, more room for the status line.</string>
+    <string name="widget_1x1_label">Meeting Status (tile)</string>
+    <string name="widget_1x1_description">Single-cell tile — one tap to toggle, nothing else.</string>
+</resources>
